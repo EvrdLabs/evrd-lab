@@ -1,0 +1,398 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { site, locales, localeNames, localePath, type Locale } from '../config';
+import { getDictionary } from '../i18n';
+
+interface Props {
+  lang: Locale;
+}
+
+const { lang } = Astro.props;
+const t = getDictionary(lang);
+const year = new Date().getFullYear();
+const lastLog = t.hero.log.length - 1;
+---
+
+<Layout lang={lang} title={t.meta.title} description={t.meta.description}>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="wordmark" href={localePath(lang)} aria-label={site.name}>
+        <span class="wordmark-bracket" aria-hidden="true">[</span>EVRD<span class="wordmark-lab">Lab</span><span class="wordmark-bracket" aria-hidden="true">]</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Main">
+        <a href="#process">{t.nav.process}</a>
+        <a href="#services">{t.nav.services}</a>
+        <a href="#work">{t.nav.work}</a>
+        <a href="#contact">{t.nav.contact}</a>
+      </nav>
+
+      <div class="header-actions">
+        <nav class="lang-switch" aria-label={t.nav.language}>
+          {
+            locales.map((l) => (
+              <a
+                href={localePath(l)}
+                hreflang={l}
+                lang={l}
+                aria-current={l === lang ? 'true' : undefined}
+                title={localeNames[l]}
+              >
+                {l.toUpperCase()}
+              </a>
+            ))
+          }
+        </nav>
+        <a class="btn btn-small" href={site.bookingUrl} target="_blank" rel="noopener">{t.nav.book}</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">{t.hero.eyebrow}</p>
+          <h1 class="hero-title">
+            {t.hero.titleA}<mark class="hl">{t.hero.titleMark}</mark>{t.hero.titleB}
+          </h1>
+          <p class="hero-lead">{t.hero.lead}</p>
+          <div class="hero-ctas">
+            <a class="btn" href={site.bookingUrl} target="_blank" rel="noopener">{t.hero.ctaPrimary}</a>
+            <a class="btn btn-ghost" href="#process">{t.hero.ctaSecondary}</a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+        <div class="scene stage-anchor" data-stage="hero">
+          <p class="scene-hint" aria-hidden="true">{t.hero.sceneHint}</p>
+        </div>
+        <figure
+          class="log"
+          aria-label={t.hero.logLabel}
+          data-label-done={t.hero.logStatusDone}
+          data-label-now={t.hero.logStatusNow}
+          data-label-next={t.hero.logStatusNext}
+        >
+          <figcaption class="log-head">
+            <span class="log-dot" aria-hidden="true"></span>
+            {t.hero.logLabel}
+          </figcaption>
+          <ol class="log-list">
+            {
+              t.hero.log.map((entry, i) => {
+                const state = i < lastLog - 1 ? 'done' : i === lastLog - 1 ? 'now' : 'next';
+                const label =
+                  state === 'done' ? t.hero.logStatusDone : state === 'now' ? t.hero.logStatusNow : t.hero.logStatusNext;
+                return (
+                  <li class={`log-item is-${state}`} style={`--i:${i}`}>
+                    <span class="log-when">{entry.when}</span>
+                    <span class="log-text">{entry.text}</span>
+                    <span class="log-state">{label}</span>
+                  </li>
+                );
+              })
+            }
+          </ol>
+        </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Promises -->
+    <section class="section promises" aria-labelledby="promises-title">
+      <div class="wrap">
+        <h2 id="promises-title" class="section-title">{t.promises.title}</h2>
+        <ul class="promise-grid">
+          {
+            t.promises.items.map((p) => (
+              <li class="promise">
+                <h3 class="promise-title">{p.title}</h3>
+                <p>{p.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <!-- Process: the signature section -->
+    <section class="section process" id="process" aria-labelledby="process-title">
+      <div class="wrap process-grid">
+        <div class="process-aside">
+          <p class="eyebrow">{t.process.eyebrow}</p>
+          <h2 id="process-title" class="section-title">{t.process.title}</h2>
+          <p class="section-intro">{t.process.intro}</p>
+          <div class="stage-anchor process-anchor" data-stage="process" aria-hidden="true"></div>
+        </div>
+
+        <ol class="steps">
+          {
+            t.process.steps.map((s, i) => (
+              <li class="step">
+                <span class="step-num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <div class="step-body">
+                  <h3 class="step-title">{s.title}</h3>
+                  <p class="step-text">{s.text}</p>
+                </div>
+                <dl class="step-meta">
+                  <div>
+                    <dt>{t.process.youGet}</dt>
+                    <dd>{s.get}</dd>
+                  </div>
+                  <div>
+                    <dt>{t.process.yourTime}</dt>
+                    <dd>{s.time}</dd>
+                  </div>
+                </dl>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </section>
+
+    <!-- Services -->
+    <section class="section services" id="services" aria-labelledby="services-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2 id="services-title" class="section-title">{t.services.title}</h2>
+            <p class="section-intro">{t.services.intro}</p>
+          </div>
+          <div class="stage-anchor head-anchor" data-stage="services" aria-hidden="true"></div>
+        </div>
+        <div class="service-grid">
+          {
+            t.services.items.map((s) => (
+              <article class="service">
+                <h3 class="service-title">{s.title}</h3>
+                <p>{s.text}</p>
+                <ul class="tags">
+                  {s.examples.map((e) => (
+                    <li>{e}</li>
+                  ))}
+                </ul>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Work -->
+    <section class="section work" id="work" aria-labelledby="work-title">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <h2 id="work-title" class="section-title">{t.work.title}</h2>
+            <p class="section-intro">{t.work.intro}</p>
+          </div>
+          <div class="stage-anchor head-anchor" data-stage="work" aria-hidden="true"></div>
+        </div>
+        <div class="case-list">
+          {
+            t.work.items.map((c) => (
+              <article class="case">
+                <header class="case-head">
+                  <p class="case-kind">{c.kind}</p>
+                  <h3 class="case-name">{c.name}</h3>
+                  <p class="case-summary">{c.summary}</p>
+                  <p class="case-stack">{c.stack}</p>
+                  <a class="case-link" href={c.url} target="_blank" rel="noopener">
+                    {t.work.visit} <span aria-hidden="true">↗</span>
+                  </a>
+                </header>
+                <ul class="case-points">
+                  {c.points.map((p) => (
+                    <li>{p}</li>
+                  ))}
+                </ul>
+              </article>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section faq" aria-labelledby="faq-title">
+      <div class="wrap faq-wrap">
+        <h2 id="faq-title" class="section-title">{t.faq.title}</h2>
+        <div class="faq-list">
+          {
+            t.faq.items.map((f) => (
+              <details class="faq-item">
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="section contact" id="contact" aria-labelledby="contact-title">
+      <div class="wrap contact-grid">
+        <div class="contact-intro">
+          <h2 id="contact-title" class="section-title">{t.contact.title}</h2>
+          <p class="section-intro">{t.contact.lead}</p>
+
+          <div class="contact-alt">
+            <h3>{t.contact.bookTitle}</h3>
+            <p>{t.contact.bookText}</p>
+            <a class="btn" href={site.bookingUrl} target="_blank" rel="noopener">{t.contact.bookCta}</a>
+          </div>
+          <div class="contact-alt">
+            <h3>{t.contact.emailTitle}</h3>
+            <a class="email-link" href={`mailto:${site.email}`}>{site.email}</a>
+          </div>
+          <div class="stage-anchor contact-anchor" data-stage="contact" aria-hidden="true"></div>
+        </div>
+
+        <form
+          class="contact-form"
+          action={site.formEndpoint}
+          method="POST"
+          data-sending={t.contact.form.sending}
+          data-success={t.contact.form.success}
+          data-error={t.contact.form.error}
+        >
+          <input type="hidden" name="language" value={lang} />
+          <div class="field">
+            <label for="f-name">{t.contact.form.name}</label>
+            <input id="f-name" name="name" type="text" autocomplete="name" required />
+          </div>
+          <div class="field">
+            <label for="f-email">{t.contact.form.email}</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="f-company">
+              {t.contact.form.company} <span class="optional">({t.contact.form.optional})</span>
+            </label>
+            <input id="f-company" name="company" type="text" autocomplete="organization" />
+          </div>
+          <fieldset class="field">
+            <legend>{t.contact.form.type}</legend>
+            <div class="choices">
+              {
+                t.contact.form.types.map((type, i) => (
+                  <label class="choice">
+                    <input type="radio" name="project_type" value={type} checked={i === 0} />
+                    <span>{type}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </fieldset>
+          <div class="field">
+            <label for="f-message">{t.contact.form.message}</label>
+            <textarea id="f-message" name="message" rows="5" placeholder={t.contact.form.messagePlaceholder} required
+            ></textarea>
+          </div>
+          <button class="btn" type="submit">{t.contact.form.send}</button>
+          <p class="form-status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap footer-row">
+      <div>
+        <p class="wordmark wordmark-footer">
+          <span class="wordmark-bracket" aria-hidden="true">[</span>EVRD<span class="wordmark-lab">Lab</span><span class="wordmark-bracket" aria-hidden="true">]</span>
+        </p>
+        <p class="footer-tagline">{t.footer.tagline}</p>
+      </div>
+      <div class="footer-meta">
+        <a href={`mailto:${site.email}`}>{site.email}</a>
+        <nav class="lang-switch" aria-label={t.nav.language}>
+          {
+            locales.map((l) => (
+              <a href={localePath(l)} hreflang={l} lang={l} aria-current={l === lang ? 'true' : undefined}>
+                {localeNames[l]}
+              </a>
+            ))
+          }
+        </nav>
+        <p class="footer-legal">© {year} {site.name}. {t.footer.rights}</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Hero 3D scene. Loaded after the page is ready so it never delays the text.
+    const sceneEl = document.querySelector<HTMLElement>('[data-stage]');
+    const logEl = document.querySelector<HTMLElement>('.log');
+
+    const syncLog = (week: number, done: boolean) => {
+      if (!logEl) return;
+      const labels = {
+        done: logEl.dataset.labelDone ?? '',
+        now: logEl.dataset.labelNow ?? '',
+        next: logEl.dataset.labelNext ?? '',
+      };
+      logEl.querySelectorAll<HTMLElement>('.log-item').forEach((item, i) => {
+        const state = done || i < week ? 'done' : i === week ? 'now' : 'next';
+        item.classList.remove('is-done', 'is-now', 'is-next');
+        item.classList.add(`is-${state}`);
+        const label = item.querySelector('.log-state');
+        if (label) label.textContent = labels[state];
+      });
+    };
+
+    if (sceneEl) {
+      const load = () =>
+        import('../scripts/stage').then(({ initStage }) => {
+          const ok = initStage({
+            reducedMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+            light: window.matchMedia('(max-width: 760px), (pointer: coarse)').matches,
+            onWeek: syncLog,
+          });
+          if (!ok) document.documentElement.classList.add('no-stage');
+        });
+      if ('requestIdleCallback' in window) requestIdleCallback(load, { timeout: 1500 });
+      else setTimeout(load, 200);
+    }
+
+    // Send the contact form without leaving the page (works with Formspree and similar services).
+    const form = document.querySelector<HTMLFormElement>('.contact-form');
+    if (form) {
+      const status = form.querySelector<HTMLElement>('.form-status')!;
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+      const sendLabel = button.textContent;
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        button.disabled = true;
+        button.textContent = form.dataset.sending ?? '…';
+        status.textContent = '';
+        status.classList.remove('is-error', 'is-success');
+
+        try {
+          const res = await fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: { Accept: 'application/json' },
+          });
+          if (!res.ok) throw new Error(String(res.status));
+          form.reset();
+          status.textContent = form.dataset.success ?? '';
+          status.classList.add('is-success');
+        } catch {
+          status.textContent = form.dataset.error ?? '';
+          status.classList.add('is-error');
+        } finally {
+          button.disabled = false;
+          button.textContent = sendLabel;
+        }
+      });
+    }
+  </script>
+</Layout>
