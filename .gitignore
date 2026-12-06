@@ -2,3 +2,7 @@ node_modules/
 dist/
 .astro/
 .env
+
+# Orbit lokal: sekretet dhe certifikata lokale nuk shkojn? n? Git
+orbit/local/.env
+orbit/local/*.crt

@@ -1,0 +1,52 @@
+# Orbit për përdorim lokal në këtë kompjuter (Docker Desktop).
+# Bazuar në deploy/compose.yaml zyrtar të Orbit, me dy ndryshime:
+#   - adresa është https://localhost (certifikatë lokale e Caddy)
+#   - portat hapen vetëm për këtë kompjuter (127.0.0.1)
+name: orbit-local
+
+services:
+  orbit:
+    image: ghcr.io/coollabsio/orbit:${ORBIT_VERSION:?Set ORBIT_VERSION in .env}
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    # Me thonjëza: pa to YAML-i e ndan te presja dhe Docker refuzon "mode=1777".
+    tmpfs: ['/tmp:size=64m,mode=1777']
+    stop_grace_period: 40s
+    environment:
+      ORBIT_ENV: production
+      ORBIT_PUBLIC_ORIGIN: https://localhost
+      # Caddy, dhe loopback për healthcheck-un e image-it.
+      ORBIT_TRUSTED_PROXIES: 127.0.0.1/32,172.30.0.2/32
+      ORBIT_APP_KEY: ${ORBIT_APP_KEY:?Set ORBIT_APP_KEY in .env}
+    volumes:
+      - orbit-data:/var/lib/orbit
+      - orbit-backups:/var/backups/orbit
+    networks: [backend]
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ['127.0.0.1:443:443']
+    command: caddy reverse-proxy --from localhost --to orbit:8080 --internal-certs
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      backend:
+        ipv4_address: 172.30.0.2
+
+networks:
+  backend:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+          # Adresat automatike merren nga .128 e lart, që 172.30.0.2 të mbetet gjithmonë për Caddy-n.
+          ip_range: 172.30.0.128/25
+
+volumes:
+  orbit-data:
+  orbit-backups:
+  caddy-data:
+  caddy-config:
